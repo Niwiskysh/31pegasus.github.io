@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🐤🐤🐤</title>
+<style>
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.emoji {
+  font-size: 35vw;
+  animation: pulse 1.2s infinite alternate, shake 0.12s infinite;
+  filter: drop-shadow(0 0 30px yellow) drop-shadow(0 0 80px orange);
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.2); }
+}
+
+@keyframes shake {
+  0%   { transform: translate(0,0); }
+  25%  { transform: translate(6px,-6px); }
+  50%  { transform: translate(-6px,6px); }
+  75%  { transform: translate(6px,6px); }
+  100% { transform: translate(0,0); }
+}
+</style>
+</head>
+<body>
+
+<div class="emoji">🐤🐤🐤</div>
+
+<script>
+
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const ctx = new AudioContext();
+
+function trollSound() {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const distortion = ctx.createWaveShaper();
+
+  function makeDistortion(amount) {
+    const k = amount, n = 44100;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; ++i) {
+      const x = i * 2 / n - 1;
+      curve[i] = (3 + k) * x * 20 * Math.PI / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  distortion.curve = makeDistortion(600);
+  distortion.oversample = '4x';
+
+  osc.type = "square";
+  osc.frequency.setValueAtTime(900, ctx.currentTime);
+
+  gain.gain.setValueAtTime(0.6, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+
+  osc.connect(distortion);
+  distortion.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start();
+  osc.stop(ctx.currentTime + 1.5);
+}
+
+
+window.addEventListener("click", () => {
+  if (ctx.state !== "running") ctx.resume();
+  trollSound();
+});
+
+
+setTimeout(() => {
+  if (ctx.state !== "running") ctx.resume();
+  trollSound();
+}, 300);
+</script>
+
+</body>
+</html>
